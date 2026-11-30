@@ -30,6 +30,8 @@ body {
     color: white;
     overflow: hidden;
     height: 100vh;
+    /* Phone browsers: the visible height, not the height behind their toolbars. */
+    height: 100dvh;
     width: 100vw;
     background-repeat: no-repeat;
     background-size: cover;
@@ -272,7 +274,7 @@ body.cursor-idle * {
     }
 
     .location-text {
-        font-size: 0.65rem;
+        font-size: 0.75rem;
         letter-spacing: 0.12em;
     }
 
@@ -328,8 +330,71 @@ body.cursor-idle * {
     }
 
     #photo-credit {
-        font-size: 0.65rem;
+        font-size: 0.75rem;
         padding: 0.35rem 0.75rem;
+    }
+}
+
+/* Stacked dock (narrower than a landscape tablet): the divider goes under the
+   temperature instead of beside it. */
+@media (max-width: 767px) {
+    .main-weather-status {
+        border-right: none;
+        padding-right: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding-bottom: 1rem;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .main-weather-status.no-metrics {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+}
+
+/* Phones and narrow portrait windows: the clock and date scale with the width,
+   and the weather wraps into rows of three instead of running off the screen. */
+@media (max-width: 600px) {
+    .clock-display {
+        font-size: 19vw;
+    }
+
+    .date-display {
+        font-size: 6.5vw;
+        letter-spacing: 0.12em;
+    }
+
+    .glass-dock {
+        width: 100%;
+        gap: 1rem;
+    }
+
+    .metrics-grid {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(3, 1fr);
+        width: 100%;
+        row-gap: 1rem;
+    }
+
+    .metric-item {
+        min-width: 0;
+    }
+
+    .metric-label {
+        font-size: 0.75rem;
+    }
+
+    .metric-value {
+        font-size: 1.1rem;
+    }
+
+    /* No room beside the location badge: the credit goes under it. */
+    body #photo-credit {
+        top: 4rem;
+        left: 1rem;
+        right: auto;
+        max-width: calc(100vw - 2rem);
     }
 }
 
