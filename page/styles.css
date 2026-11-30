@@ -41,6 +41,14 @@ body[data-ink="dark"] {
     user-select: none;
 }
 
+/* Nothing may reach past the screen's edge: a phone browser that finds anything wider
+   (the hourly drift, a long photo credit) zooms the whole page out to fit it. */
+html,
+body {
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
 html {
     background: #14141a;
 }
@@ -50,10 +58,10 @@ body {
     color: var(--ink);
     font-family: var(--sans);
     overflow: hidden;
-    height: 100vh;
-    /* Phone browsers: the visible height, not the height behind their toolbars. */
-    height: 100dvh;
-    width: 100vw;
+    /* Pinned to the screen, and clipping whatever drifts past its edges. */
+    position: fixed;
+    inset: 0;
+    contain: paint;
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
@@ -361,6 +369,7 @@ body[data-spot$="right"] .block {
     border-radius: 999px;
     font-family: var(--sans);
     font-size: max(0.75rem, calc(1.8 * var(--u)));
+    max-width: calc(100% - 2 * var(--gutter));
     color: white;
     z-index: 100;
     transition: opacity 0.5s ease;
