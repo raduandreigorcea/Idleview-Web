@@ -36,7 +36,7 @@
         <!-- Main Status -->
         <div class="main-weather-status">
           <div class="current-weather-container">
-            <span class="current-weather-label">Current Weather</span>
+            <span class="current-weather-label" data-label="current_weather">Current Weather</span>
             <div class="current-weather-display">
               <span class="temperature-large" id="temp">-- °C</span>
             </div>
@@ -47,12 +47,12 @@
         <div class="metrics-grid">
           <div class="metric-item" data-metric="sunrise">
             <img src="assets/sunrise.svg" alt="Sunrise" class="metric-icon">
-            <span class="metric-label">Sunrise</span>
+            <span class="metric-label" data-label="sunrise">Sunrise</span>
             <span class="metric-value" id="sunrise">--:--</span>
           </div>
           <div class="metric-item" data-metric="sunset">
             <img src="assets/sunset.svg" alt="Sunset" class="metric-icon">
-            <span class="metric-label">Sunset</span>
+            <span class="metric-label" data-label="sunset">Sunset</span>
             <span class="metric-value" id="sunset">--:--</span>
           </div>
           <div class="metric-item" data-metric="precipitation">
@@ -62,17 +62,17 @@
           </div>
           <div class="metric-item" data-metric="humidity">
             <img src="assets/droplet.svg" alt="Humidity" class="metric-icon">
-            <span class="metric-label">Humidity</span>
+            <span class="metric-label" data-label="humidity">Humidity</span>
             <span class="metric-value" id="humidity">--%</span>
           </div>
           <div class="metric-item" data-metric="wind">
             <img src="assets/wind.svg" alt="Wind" class="metric-icon">
-            <span class="metric-label">Wind</span>
+            <span class="metric-label" data-label="wind">Wind</span>
             <span class="metric-value" id="wind">-- km/h</span>
           </div>
           <div class="metric-item" data-metric="cloudiness">
             <img src="assets/cloudy.svg" alt="Clouds" class="metric-icon">
-            <span class="metric-label">Clouds</span>
+            <span class="metric-label" data-label="clouds">Clouds</span>
             <span class="metric-value" id="cloudiness">--%</span>
           </div>
         </div>
