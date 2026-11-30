@@ -1,10 +1,30 @@
-/* CSS Variables */
+/* The Idleview screen: the time in a serif, the weather written as a sentence, the
+   details in a plain sans. The text moves to the calmest part of each photo (spot.js)
+   and its colour follows how bright that part is (data-ink on <body>). */
+
 :root {
-    --background-light: #f6f7f8;
-    --background-dark: #101c22;
-    --font-display: 'Inter', sans-serif;
-    --font-time: 'Unbounded', sans-serif;
-    --font-date: 'Space Grotesk', sans-serif;
+    --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+    --sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    /* One unit that suits both a 16:9 TV and a portrait monitor. */
+    --u: min(1vh, 1.7778vw);
+    --gutter: calc(5 * var(--u));
+    --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+/* Light text on a dark halo: dark photos, and before the first photo arrives. */
+body[data-ink="light"] {
+    --ink: #fbf7f1;
+    --halo: rgba(6, 6, 12, 0.6);
+    --glow: 0 1px 0.4em rgba(0, 0, 0, 0.65);
+    --shade: rgba(6, 6, 12, 0.18);
+}
+
+/* Dark text on a light halo: bright skies and snow. */
+body[data-ink="dark"] {
+    --ink: #221c2e;
+    --halo: rgba(255, 247, 243, 0.82);
+    --glow: 0 0 0.35em rgba(255, 247, 243, 0.9);
+    --shade: rgba(255, 247, 243, 0.08);
 }
 
 /* Parts switched off in the control panel. Beats the display rules below. */
@@ -12,22 +32,22 @@
     display: none !important;
 }
 
-/* Reset */
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
     -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
     user-select: none;
 }
 
-/* Body */
+html {
+    background: #14141a;
+}
+
 body {
-    background-color: var(--background-light);
-    font-family: var(--font-display);
-    color: white;
+    background-color: #14141a;
+    color: var(--ink);
+    font-family: var(--sans);
     overflow: hidden;
     height: 100vh;
     /* Phone browsers: the visible height, not the height behind their toolbars. */
@@ -36,38 +56,22 @@ body {
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
-    transition: background-image 1.2s ease-in-out;
-    margin: 0 !important;
+    transition: background-image 1.2s ease-in-out, color 1.2s ease;
+    -webkit-font-smoothing: antialiased;
 }
 
-body.dark {
-    background-color: var(--background-dark);
-}
-
-/* Background Layer */
-.background-layer {
+.shade {
     position: fixed;
     inset: 0;
-    z-index: 0;
+    background: var(--shade);
+    transition: background 1.2s ease;
+    pointer-events: none;
 }
 
-.background-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.3);
-    z-index: 10;
-}
-
-/* Main Container */
 .main-container {
     position: relative;
-    z-index: 20;
-    display: flex;
-    flex-direction: column;
+    z-index: 1;
     height: 100%;
-    align-items: center;
-    justify-content: space-between;
-    padding: 1.5rem;
     /* The hourly anti-burn-in drift (render.js), eased so it is never a jump. */
     transition: transform 4s ease-in-out;
 }
@@ -78,332 +82,183 @@ body.cursor-idle * {
     cursor: none !important;
 }
 
-/* Top Utility Bar */
-.top-utility {
-    width: 100%;
-    display: flex;
-    justify-content: flex-start;
-    align-items: flex-start;
-}
-
 .location-badge {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.25rem;
-    border-radius: 0.75rem;
-    background: rgba(16, 28, 34, 0.4);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.location-icon {
-    width: 1rem;
-    height: 1rem;
-    filter: brightness(0) invert(1);
-    opacity: 0.8;
-}
-
-.location-text {
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.15em;
+    position: absolute;
+    top: calc(4.5 * var(--u));
+    left: var(--gutter);
+    font-size: max(0.75rem, calc(2.2 * var(--u)));
+    font-weight: 600;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
+    text-shadow: var(--glow);
 }
 
-/* Center Content */
-.center-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+body[data-spot$="right"] .location-badge {
+    left: auto;
+    right: var(--gutter);
 }
 
-.clock-display {
-    font-family: var(--font-time);
-    font-size: 120px;
-    line-height: 1;
+/* ===== The text block ===== */
+
+.block {
+    position: absolute;
+    left: var(--gutter);
+    max-width: 62%;
+    isolation: isolate;
+}
+
+/* A soft halo that travels with the text, so it reads on any photo. */
+.block::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -35% -25% -40% -18%;
+    background: radial-gradient(closest-side, var(--halo), transparent);
+    transition: background 1.2s ease;
+}
+
+body[data-spot^="top"] .block {
+    top: calc(12 * var(--u));
+}
+
+body[data-spot^="middle"] .block {
+    top: 50%;
+    translate: 0 -50%;
+}
+
+body[data-spot^="bottom"] .block {
+    bottom: calc(8 * var(--u));
+}
+
+body[data-spot$="right"] .block {
+    left: auto;
+    right: var(--gutter);
+    text-align: right;
+}
+
+.clock {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: calc(30 * var(--u));
+    line-height: 0.82;
     letter-spacing: -0.02em;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65), 0 0 12px rgba(0, 0, 0, 0.35);
-    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    text-shadow: var(--glow);
+    white-space: nowrap;
 }
 
-.clock-display .time-period {
-    font-size: 0.35em;
+.time-period {
+    font-style: italic;
+    font-size: 0.32em;
     margin-left: 0.2em;
-    opacity: 1;
-    text-shadow: inherit;
-}
-
-@media (min-width: 768px) {
-    .clock-display {
-        font-size: 180px;
-    }
-}
-
-.date-display {
-    font-family: var(--font-date);
-    font-size: 2.5em;
-    font-weight: 500;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    margin-top: 1.5rem;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65), 0 0 12px rgba(0, 0, 0, 0.35);
-    opacity: 1;
-}
-
-.date-display span {
-    display: block;
-}
-
-/* Bottom Section */
-.bottom-section {
-    width: 100%;
-    max-width: 80rem;
-    display: flex;
-    justify-content: center;
-}
-
-/* Glass Dock */
-.glass-dock {
-    background: rgba(16, 28, 34, 0.4);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 0.75rem;
-    padding: 1.5rem;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2rem;
-    width: auto;
-    max-width: calc(100vw - 3rem);
-}
-
-@media (min-width: 768px) {
-    .glass-dock {
-        flex-direction: row;
-    }
-}
-
-/* Main Weather Status */
-.main-weather-status {
-    display: flex;
-    align-items: center;
-    border-right: 1px solid rgba(255, 255, 255, 0.1);
-    padding-right: 2rem;
-}
-
-.main-weather-status.no-metrics {
-    border-right: none;
-    padding-right: 0;
-}
-
-.current-weather-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.current-weather-label {
-    font-size: 1rem;
-    text-transform: uppercase;
     letter-spacing: 0;
-    opacity: 0.6;
-    margin-bottom: 0.25rem;
-    font-weight: 400;
 }
 
-.current-weather-display {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
+/* "Tuesday, 1 December. −6 °C, clear." The punctuation is drawn here, so a part that
+   is switched off takes its comma with it. */
+.deck {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: calc(5.4 * var(--u));
+    line-height: 1.12;
+    margin-top: calc(2.6 * var(--u));
+    text-wrap: balance;
+    text-shadow: var(--glow);
 }
 
-.temperature-large {
-    font-size: 3.125rem;
-    letter-spacing: -0.025em;
-    text-align: center;
+#weekday:not([hidden]) + #date-value:not([hidden])::before {
+    content: ', ';
 }
 
-/* Metrics Grid */
-.metrics-grid {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(90px, max-content);
-    gap: 1.5rem;
+#date:not([hidden]) + #weather-words:not([hidden])::before {
+    content: '. ';
 }
 
-.metric-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.25rem;
-    min-width: 90px;
+#temp:not([hidden]) + #condition:not(:empty)::before {
+    content: ', ';
 }
 
-.metric-icon {
-    width: 2.75rem;
-    height: 2.75rem;
-    filter: brightness(0) invert(1);
-    opacity: 0.8;
+.deck > :not([hidden]):last-child::after,
+.deck > #date:not([hidden]):has(+ #weather-words[hidden])::after {
+    content: '.';
 }
 
-.metric-label {
-    font-size: 1rem;
-    text-transform: uppercase;
-    opacity: 0.6;
-    font-weight: 400;
-}
-
-.metric-value {
-    font-size: 1.5rem;
+.facts {
+    font-size: max(0.8rem, calc(2.5 * var(--u)));
     font-weight: 500;
+    letter-spacing: 0.03em;
+    margin-top: calc(2 * var(--u));
+    font-variant-numeric: tabular-nums;
+    text-shadow: var(--glow);
 }
 
-@media (max-width: 1024px), (max-height: 600px) {
-    .main-container {
-        padding: 1rem;
-    }
+.facts > :not([hidden]) ~ :not([hidden])::before {
+    content: ' · ';
+}
 
-    .location-badge {
-        padding: 0.5rem 0.9rem;
-        gap: 0.4rem;
-    }
+/* A new photo: the lines settle in again, one after another (render.js restarts it). */
+.line {
+    animation: rise 0.9s var(--ease) both;
+}
 
-    .location-text {
-        font-size: 0.75rem;
-        letter-spacing: 0.12em;
-    }
+.deck.line {
+    animation-delay: 0.12s;
+}
 
-    .clock-display {
-        font-size: 120px;
-    }
+.facts.line {
+    animation-delay: 0.24s;
+}
 
-    .date-display {
-        font-size: 2.2em;
-        letter-spacing: 0.16em;
-        margin-top: 0.75rem;
+@keyframes rise {
+    from {
+        opacity: 0;
+        clip-path: inset(0 0 100% 0);
+        translate: 0 0.3em;
     }
-
-    .glass-dock {
-        padding: 1rem;
-        gap: 1.25rem;
-        border-radius: 0.6rem;
-    }
-
-    .main-weather-status {
-        padding-right: 1.25rem;
-    }
-
-    .current-weather-label {
-        font-size: 0.85rem;
-    }
-
-    .temperature-large {
-        font-size: 2.5rem;
-    }
-
-    .metrics-grid {
-        gap: 1rem;
-        grid-auto-columns: minmax(72px, max-content);
-    }
-
-    .metric-item {
-        min-width: 72px;
-        gap: 0.2rem;
-    }
-
-    .metric-icon {
-        width: 2.1rem;
-        height: 2.1rem;
-    }
-
-    .metric-label {
-        font-size: 0.85rem;
-    }
-
-    .metric-value {
-        font-size: 1.25rem;
-    }
-
-    #photo-credit {
-        font-size: 0.75rem;
-        padding: 0.35rem 0.75rem;
+    to {
+        opacity: 1;
+        clip-path: inset(-20% -10% -30% -10%);
+        translate: 0 0;
     }
 }
 
-/* Stacked dock (narrower than a landscape tablet): the divider goes under the
-   temperature instead of beside it. */
-@media (max-width: 767px) {
-    .main-weather-status {
-        border-right: none;
-        padding-right: 0;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        padding-bottom: 1rem;
-        width: 100%;
-        justify-content: center;
-    }
-
-    .main-weather-status.no-metrics {
-        border-bottom: none;
-        padding-bottom: 0;
+@media (prefers-reduced-motion: reduce) {
+    .line {
+        animation: none;
     }
 }
 
-/* Phones and narrow portrait windows: the clock and date scale with the width,
-   and the weather wraps into rows of three instead of running off the screen. */
-@media (max-width: 600px) {
-    .clock-display {
-        font-size: 19vw;
+/* Portrait monitors and phones: the block spans the width, the clock shrinks to fit. */
+@media (orientation: portrait) {
+    .block,
+    body[data-spot$="right"] .block {
+        left: var(--gutter);
+        right: var(--gutter);
+        max-width: none;
+        text-align: left;
     }
 
-    .date-display {
-        font-size: 6.5vw;
-        letter-spacing: 0.12em;
-    }
-
-    .glass-dock {
-        width: 100%;
-        gap: 1rem;
-    }
-
-    .metrics-grid {
-        grid-auto-flow: row;
-        grid-template-columns: repeat(3, 1fr);
-        width: 100%;
-        row-gap: 1rem;
-    }
-
-    .metric-item {
-        min-width: 0;
-    }
-
-    .metric-label {
-        font-size: 0.75rem;
-    }
-
-    .metric-value {
-        font-size: 1.1rem;
-    }
-
-    /* No room beside the location badge: the credit goes under it. */
-    body #photo-credit {
-        top: 4rem;
-        left: 1rem;
+    body[data-spot$="right"] .location-badge {
+        left: var(--gutter);
         right: auto;
-        max-width: calc(100vw - 2rem);
+    }
+
+    .clock {
+        font-size: min(calc(17 * var(--u)), 24vw);
+    }
+
+    .deck {
+        font-size: max(1.25rem, calc(4.2 * var(--u)));
     }
 }
+
 
 /* Pairing card: the only place the control token is ever shown. */
 #pairing-card {
     position: fixed;
     bottom: 1rem;
     left: 1rem;
-    background: rgba(16, 28, 34, 0.4);
+    background: rgba(14, 14, 20, 0.72);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -476,18 +331,25 @@ body.cursor-idle * {
     margin-top: 0.6rem;
 }
 
-/* Photo Credit */
+/* Photo credit, on a small dark pill so it reads on snow as well. */
 #photo-credit {
     position: fixed;
-    top: 1rem;
-    right: 1rem;
-    background: rgba(0, 0, 0, 0.5);
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem;
-    font-size: 0.75rem;
+    bottom: calc(3.5 * var(--u));
+    right: var(--gutter);
+    background: rgba(10, 10, 14, 0.45);
+    padding: 0.35em 0.8em;
+    border-radius: 999px;
+    font-family: var(--sans);
+    font-size: max(0.75rem, calc(1.8 * var(--u)));
     color: white;
     z-index: 100;
     transition: opacity 0.5s ease;
+}
+
+/* Out of the way of text that sits bottom right. */
+body[data-spot="bottom-right"] #photo-credit {
+    bottom: auto;
+    top: calc(4 * var(--u));
 }
 
 #photo-credit.hidden {

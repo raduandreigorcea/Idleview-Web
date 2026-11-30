@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { render, driftFor } from '../page/render.js';
 import { hideIdleCursor } from '../page/cursor.js';
+import { chooseSpot } from '../page/spot.js';
 import html from '../page/index.html?raw';
 
 // The shape idleview_core::View serialises to - here, the screenshot.
@@ -12,7 +13,7 @@ const view = () => ({
     location: 'Bucharest',
     weather: {
         temperature: '18 °C', sunrise: '06:13', sunset: '20:12',
-        precip_icon: 'umbrella.svg', precip_label: 'Precip', precip_value: 'Clear',
+        precip_icon: 'umbrella.svg', precip_label: 'Precip', precip_value: 'Clear', condition: 'Clear',
         humidity: '50%', wind: '12 km/h', clouds: '0%',
     },
     photo: null,
@@ -38,9 +39,31 @@ it('places every field of the view', () => {
     expect(text('date-value')).toBe('Apr 26, 2026');
     expect(text('location')).toBe('Bucharest');
     expect(text('temp')).toBe('18 °C');
+    expect(text('condition')).toBe('clear');
     expect(text('sunrise')).toBe('06:13');
-    expect(text('precipitation')).toBe('Clear');
     expect(text('cloudiness')).toBe('0%');
+});
+
+it('writes a minus sign, and mentions precipitation only while something falls', () => {
+    const v = view();
+    v.weather.temperature = '-6 °C';
+    render(v);
+    expect(text('temp')).toBe('−6 °C');
+    expect(hidden('[data-metric="precipitation"]')).toBe(true);
+
+    Object.assign(v.weather, { precip_icon: 'droplet.svg', precip_label: 'Light Rain', precip_value: '0.4 mm', condition: 'Light Rain' });
+    render(v);
+    expect(hidden('[data-metric="precipitation"]')).toBe(false);
+    expect(document.querySelector('[data-metric="precipitation"]').textContent).toBe('Light Rain 0.4 mm');
+    expect(text('condition')).toBe('light rain');
+});
+
+it('keeps German capitals mid-sentence', () => {
+    const v = view();
+    v.language = 'de';
+    v.weather.condition = 'Leichter Regen';
+    render(v);
+    expect(text('condition')).toBe('Leichter Regen');
 });
 
 it('hides what the settings switch off, and the dock when it would be empty', () => {
@@ -63,6 +86,7 @@ it('hides what the settings switch off, and the dock when it would be empty', ()
     render(v);
     expect(hidden('.bottom-section')).toBe(true);
     expect(hidden('#date')).toBe(true);
+    expect(hidden('.deck')).toBe(true);
 });
 
 it("writes the fixed words in the view's language", () => {
@@ -70,14 +94,13 @@ it("writes the fixed words in the view's language", () => {
     v.language = 'ro';
     v.location = null;
     v.labels = {
-        current_weather: 'Vremea acum', sunrise: 'Răsărit', sunset: 'Apus', humidity: 'Umiditate',
+        sunrise: 'Răsărit', sunset: 'Apus', humidity: 'Umiditate',
         wind: 'Vânt', clouds: 'Nori', locating: 'Se localizează…', photo_by: 'Fotografie de', on: 'pe',
     };
     render(v);
 
     expect(document.documentElement.lang).toBe('ro');
     expect(document.querySelector('[data-label="sunrise"]').textContent).toBe('Răsărit');
-    expect(document.querySelector('[data-label="current_weather"]').textContent).toBe('Vremea acum');
     expect(text('location')).toBe('Se localizează…');
 });
 
@@ -111,4 +134,31 @@ it('hides the pointer until the mouse moves, then again once it stops', () => {
     vi.advanceTimersByTime(3000);
     expect(document.body.classList.contains('cursor-idle')).toBe(true);
     vi.useRealTimers();
+});
+
+// A photo as luminance: `busy` returns true where there is detail (a checkerboard).
+function photo(width, height, busy, light = 0.3) {
+    const lum = new Float32Array(width * height);
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            lum[y * width + x] = busy(x / width, y / height) ? ((x + y) % 2 ? 0.9 : 0.1) : light;
+        }
+    }
+    return lum;
+}
+
+it('puts the text where the photo is calm', () => {
+    // A tree in the lower half: the text goes up.
+    expect(chooseSpot(photo(64, 36, (x, y) => y > 0.5), 64, 36).spot).toBe('top-left');
+    // Busy everywhere but the bottom right.
+    expect(chooseSpot(photo(64, 36, (x, y) => !(x > 0.4 && y > 0.45)), 64, 36).spot).toBe('bottom-right');
+    // All calm: the reading side, left.
+    expect(chooseSpot(photo(64, 36, () => false), 64, 36).spot).toMatch(/left$/);
+});
+
+it('writes dark on bright photos and light on dark ones', () => {
+    expect(chooseSpot(photo(64, 36, () => false, 0.85), 64, 36).ink).toBe('dark');
+    expect(chooseSpot(photo(64, 36, () => false, 0.2), 64, 36).ink).toBe('light');
+    // A portrait screen only moves the text up and down.
+    expect(chooseSpot(photo(36, 64, (x, y) => y < 0.6), 36, 64).spot).toBe('bottom-left');
 });

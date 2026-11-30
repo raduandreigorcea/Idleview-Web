@@ -1,83 +1,37 @@
 <!DOCTYPE html>
-<html class="dark" lang="en">
+<html lang="en">
 <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
   <title>Idleview</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600&family=Unbounded:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="styles.css" />
   <script type="module" src="main.js" defer></script>
 </head>
-<body>
-  <!-- Background Image Layer -->
-  <div class="background-layer">
-    <div class="background-overlay"></div>
-  </div>
+<body data-spot="bottom-left" data-ink="light">
+  <!-- Darkens or lightens the photo just where the text sits, never all over. -->
+  <div class="shade"></div>
 
-  <!-- Main Layout -->
   <div class="main-container">
-    <!-- Top Utility -->
-    <div class="top-utility">
-      <div class="location-badge">
-        <img src="assets/map-pin.svg" alt="Location" class="location-icon">
-        <span class="location-text" id="location">Locating…</span>
-      </div>
-    </div>
+    <div class="location-badge"><span class="location-text" id="location">Locating…</span></div>
 
-    <!-- Center Clock and Date -->
-    <div class="center-content">
-      <h1 class="clock-display" id="time"><span id="time-value">--:--</span><span class="time-period" id="time-period" hidden></span></h1>
-      <h2 class="date-display" id="date"><span id="weekday"></span><span id="date-value"></span></h2>
-    </div>
+    <!-- Moves to the calmest part of each photo (spot.js). -->
+    <section class="block">
+      <h1 class="clock line" id="time"><span id="time-value">--:--</span><span class="time-period" id="time-period" hidden></span></h1>
 
-    <!-- Bottom Weather Status Bar -->
-    <div class="bottom-section">
-      <div class="glass-dock">
-        <!-- Main Status -->
-        <div class="main-weather-status">
-          <div class="current-weather-container">
-            <span class="current-weather-label" data-label="current_weather">Current Weather</span>
-            <div class="current-weather-display">
-              <span class="temperature-large" id="temp">-- °C</span>
-            </div>
-          </div>
-        </div>
+      <p class="deck line"><span id="date"><span id="weekday"></span><span id="date-value"></span></span><span id="weather-words"><span id="temp">--</span><span id="condition"></span></span></p>
 
-        <!-- Metrics Grid -->
-        <div class="metrics-grid">
-          <div class="metric-item" data-metric="sunrise">
-            <img src="assets/sunrise.svg" alt="" class="metric-icon">
-            <span class="metric-label" data-label="sunrise">Sunrise</span>
-            <span class="metric-value" id="sunrise">--:--</span>
-          </div>
-          <div class="metric-item" data-metric="sunset">
-            <img src="assets/sunset.svg" alt="" class="metric-icon">
-            <span class="metric-label" data-label="sunset">Sunset</span>
-            <span class="metric-value" id="sunset">--:--</span>
-          </div>
-          <div class="metric-item" data-metric="precipitation">
-            <img src="assets/umbrella.svg" alt="" class="metric-icon">
-            <span class="metric-label" data-label="precipitation">Precip</span>
-            <span class="metric-value" id="precipitation">--%</span>
-          </div>
-          <div class="metric-item" data-metric="humidity">
-            <img src="assets/droplet.svg" alt="" class="metric-icon">
-            <span class="metric-label" data-label="humidity">Humidity</span>
-            <span class="metric-value" id="humidity">--%</span>
-          </div>
-          <div class="metric-item" data-metric="wind">
-            <img src="assets/wind.svg" alt="" class="metric-icon">
-            <span class="metric-label" data-label="wind">Wind</span>
-            <span class="metric-value" id="wind">-- km/h</span>
-          </div>
-          <div class="metric-item" data-metric="cloudiness">
-            <img src="assets/cloudy.svg" alt="" class="metric-icon">
-            <span class="metric-label" data-label="clouds">Clouds</span>
-            <span class="metric-value" id="cloudiness">--%</span>
-          </div>
-        </div>
-      </div>
-    </div>
+      <p class="facts line bottom-section">
+        <span data-metric="sunrise"><span data-label="sunrise">Sunrise</span> <span id="sunrise">--:--</span></span>
+        <span data-metric="sunset"><span data-label="sunset">Sunset</span> <span id="sunset">--:--</span></span>
+        <span data-metric="precipitation"><span class="metric-label" data-label="precipitation">Precip</span> <span id="precipitation">--</span></span>
+        <span data-metric="humidity"><span data-label="humidity">Humidity</span> <span id="humidity">--%</span></span>
+        <span data-metric="wind"><span data-label="wind">Wind</span> <span id="wind">--</span></span>
+        <span data-metric="cloudiness"><span data-label="clouds">Clouds</span> <span id="cloudiness">--%</span></span>
+      </p>
+    </section>
   </div>
 
   <div id="photo-credit" class="hidden"></div>
