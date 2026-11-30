@@ -1,5 +1,6 @@
-import { beforeEach, expect, it } from 'vitest';
-import { render } from '../page/render.js';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { render, driftFor } from '../page/render.js';
+import { hideIdleCursor } from '../page/cursor.js';
 import html from '../page/index.html?raw';
 
 // The shape idleview_core::View serialises to - here, the screenshot.
@@ -62,4 +63,52 @@ it('hides what the settings switch off, and the dock when it would be empty', ()
     render(v);
     expect(hidden('.bottom-section')).toBe(true);
     expect(hidden('#date')).toBe(true);
+});
+
+it("writes the fixed words in the view's language", () => {
+    const v = view();
+    v.language = 'ro';
+    v.location = null;
+    v.labels = {
+        current_weather: 'Vremea acum', sunrise: 'Răsărit', sunset: 'Apus', humidity: 'Umiditate',
+        wind: 'Vânt', clouds: 'Nori', locating: 'Se localizează…', photo_by: 'Fotografie de', on: 'pe',
+    };
+    render(v);
+
+    expect(document.documentElement.lang).toBe('ro');
+    expect(document.querySelector('[data-label="sunrise"]').textContent).toBe('Răsărit');
+    expect(document.querySelector('[data-label="current_weather"]').textContent).toBe('Vremea acum');
+    expect(text('location')).toBe('Se localizează…');
+});
+
+it("keeps the page's English when a view carries no words", () => {
+    render(view());
+    expect(document.querySelector('[data-label="humidity"]').textContent).toBe('Humidity');
+});
+
+it('drifts the layout a few pixels each hour, never far', () => {
+    const offsets = new Set();
+    for (let hour = 0; hour < 24; hour++) {
+        const [x, y] = driftFor(new Date(Date.UTC(2026, 3, 26, hour)));
+        expect(Math.abs(x)).toBeLessThanOrEqual(8);
+        expect(Math.abs(y)).toBeLessThanOrEqual(8);
+        offsets.add(`${x},${y}`);
+    }
+    expect(offsets.size).toBeGreaterThan(4);
+
+    render(view());
+    expect(document.querySelector('.main-container').style.transform).toMatch(/^translate\(-?\d+px, -?\d+px\)$/);
+});
+
+it('hides the pointer until the mouse moves, then again once it stops', () => {
+    vi.useFakeTimers();
+    hideIdleCursor(document);
+    expect(document.body.classList.contains('cursor-idle')).toBe(true);
+
+    document.dispatchEvent(new MouseEvent('mousemove'));
+    expect(document.body.classList.contains('cursor-idle')).toBe(false);
+
+    vi.advanceTimersByTime(3000);
+    expect(document.body.classList.contains('cursor-idle')).toBe(true);
+    vi.useRealTimers();
 });

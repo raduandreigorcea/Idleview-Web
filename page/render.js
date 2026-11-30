@@ -48,6 +48,8 @@ function link(href, text) {
 
 let shownPhotoUrl = null;
 let creditTimer = null;
+// The credit's words, in the screen's language; English until a view says otherwise.
+let creditWords = { photo_by: 'Photo by', on: 'on' };
 
 // Swap the background only once the new photo has loaded, so it never flashes blank.
 function showPhoto(photo) {
@@ -68,9 +70,9 @@ function showPhoto(photo) {
             return;
         }
         credit.replaceChildren(
-            'Photo by ',
+            `${creditWords.photo_by} `,
             link(photo.author_url, photo.author || 'Unknown'),
-            ' on ',
+            ` ${creditWords.on} `,
             link('https://unsplash.com', 'Unsplash')
         );
         credit.classList.remove('hidden');
@@ -79,8 +81,43 @@ function showPhoto(photo) {
     img.src = url;
 }
 
+// An always-on screen shows the same text in the same place for months, which can
+// burn into an OLED or plasma panel. Drift the whole layout a few pixels each hour:
+// invisible from across the room, but no pixel stays lit by the same edge for long.
+const DRIFT = [[0, 0], [6, 3], [-4, 6], [3, -5], [-6, -2], [5, 5], [-3, -6], [6, -3]];
+
+export function driftFor(date) {
+    const hours = Math.floor(date.getTime() / 3600000);
+    return DRIFT[hours % DRIFT.length];
+}
+
+function drift() {
+    const container = one('.main-container');
+    if (!container) return;
+    const [x, y] = driftFor(new Date());
+    const transform = `translate(${x}px, ${y}px)`;
+    if (container.style.transform !== transform) container.style.transform = transform;
+}
+
+// The fixed words come with each view, in the screen's language. A view without them
+// (from a build before the screen was translated) leaves the page's English in place.
+function placeLabels(view) {
+    if (view.language && document.documentElement.lang !== view.language) {
+        document.documentElement.lang = view.language;
+    }
+    const labels = view.labels;
+    if (!labels) return;
+    document.querySelectorAll('[data-label]').forEach((el) => {
+        const word = labels[el.dataset.label];
+        if (word) setText(el, word);
+    });
+    creditWords = { photo_by: labels.photo_by, on: labels.on };
+}
+
 export function render(view) {
     const s = view.show;
+    placeLabels(view);
+    drift();
 
     setText(byId('time-value'), view.time);
     setText(byId('time-period'), view.period || '');
@@ -93,7 +130,7 @@ export function render(view) {
     show(byId('date-value'), s.show_date);
     show(byId('date'), s.show_weekday || s.show_date);
 
-    setText(byId('location'), view.location || 'Locating…');
+    setText(byId('location'), view.location || view.labels?.locating || 'Locating…');
     show(one('.location-badge'), s.show_location);
 
     const metrics = {

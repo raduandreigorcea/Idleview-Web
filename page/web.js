@@ -46,3 +46,18 @@ function scheduleNext() {
 }
 
 update().then(scheduleNext);
+
+// Keep the display on while this page is showing. The browser drops the lock whenever
+// the tab is hidden, so take it again each time the page comes back. Browsers without
+// the Screen Wake Lock API simply follow their power settings.
+async function keepScreenOn() {
+    if (!navigator.wakeLock || document.visibilityState !== 'visible') return;
+    try {
+        await navigator.wakeLock.request('screen');
+    } catch (error) {
+        // Refused (battery saver, permissions policy): nothing to do but carry on.
+    }
+}
+
+document.addEventListener('visibilitychange', keepScreenOn);
+keepScreenOn();

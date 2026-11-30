@@ -66,6 +66,14 @@ body.dark {
     align-items: center;
     justify-content: space-between;
     padding: 1.5rem;
+    /* The hourly anti-burn-in drift (render.js), eased so it is never a jump. */
+    transition: transform 4s ease-in-out;
+}
+
+/* A display nobody is pointing at shows no pointer (cursor.js). */
+body.cursor-idle,
+body.cursor-idle * {
+    cursor: none !important;
 }
 
 /* Top Utility Bar */
@@ -387,6 +395,14 @@ body.dark {
     font-size: 1.4rem;
     letter-spacing: 0.15em;
     font-weight: 600;
+}
+
+.pairing-error {
+    font-family: monospace;
+    font-size: 0.8rem;
+    color: #ffb4a8;
+    max-width: 22rem;
+    overflow-wrap: anywhere;
 }
 
 .pairing-hint {
