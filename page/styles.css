@@ -7,7 +7,8 @@
     --sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
     /* One unit that suits both a 16:9 TV and a portrait monitor. */
     --u: min(1vh, 1.7778vw);
-    --gutter: calc(5 * var(--u));
+    /* Clear of a phone's notch and rounded corners. */
+    --gutter: max(calc(5 * var(--u)), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 
@@ -196,6 +197,11 @@ body[data-spot$="right"] .block {
     content: ' · ';
 }
 
+/* A detail never breaks in two ("Clouds" on one line, "0%" on the next). */
+.facts > * {
+    white-space: nowrap;
+}
+
 /* A new photo: the lines settle in again, one after another (render.js restarts it). */
 .line {
     animation: rise 0.9s var(--ease) both;
@@ -243,12 +249,26 @@ body[data-spot$="right"] .block {
         right: auto;
     }
 
+    /* Sized by the width first: on a phone the time should still fill the hand. */
     .clock {
-        font-size: min(calc(17 * var(--u)), 24vw);
+        font-size: min(40vw, 22vh);
     }
 
     .deck {
         font-size: max(1.25rem, calc(4.2 * var(--u)));
+    }
+
+    /* Details wrap here, and a dot at the start of a line reads as a stray mark: space
+       them apart instead. */
+    .facts {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 1.1em;
+        row-gap: 0.25em;
+    }
+
+    .facts > :not([hidden]) ~ :not([hidden])::before {
+        content: none;
     }
 }
 

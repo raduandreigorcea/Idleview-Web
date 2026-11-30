@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "instrument sans",
+        "createdAt": "2026-11-30T22:56:53.031Z",
+        "reason": "User approved the Editorial mockup built on this face, then asked for it in the app"
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "createdAt": "2026-11-30T22:56:53.234Z",
+        "reason": "User approved the Editorial mockup built on this face, then asked for it in the app"
+      }
+    ]
+  }
+}
