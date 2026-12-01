@@ -160,7 +160,8 @@ export function render(view) {
     const metrics = {
         sunrise: s.show_sunrise_sunset,
         sunset: s.show_sunrise_sunset,
-        precipitation: s.show_precipitation_cloudiness,
+        // The amount belongs to the weather words ("light rain"), shown with them.
+        precipitation: s.show_temperature,
         cloudiness: s.show_precipitation_cloudiness,
         humidity: s.show_humidity_wind,
         wind: s.show_humidity_wind,

@@ -56,6 +56,15 @@ it('writes a minus sign, and mentions precipitation only while something falls',
     expect(hidden('[data-metric="precipitation"]')).toBe(false);
     expect(document.querySelector('[data-metric="precipitation"]').textContent).toBe('Light Rain 0.4 mm');
     expect(text('condition')).toBe('light rain');
+
+    // The amount goes with the weather words, not with the clouds.
+    v.show.show_precipitation_cloudiness = false;
+    render(v);
+    expect(hidden('[data-metric="precipitation"]')).toBe(false);
+    expect(hidden('[data-metric="cloudiness"]')).toBe(true);
+    v.show.show_temperature = false;
+    render(v);
+    expect(hidden('[data-metric="precipitation"]')).toBe(true);
 });
 
 it('keeps German capitals mid-sentence', () => {
