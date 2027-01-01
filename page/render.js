@@ -160,17 +160,14 @@ export function render(view) {
     const metrics = {
         sunrise: s.show_sunrise_sunset,
         sunset: s.show_sunrise_sunset,
-        // The amount belongs to the weather words ("light rain"), shown with them.
-        precipitation: s.show_temperature,
+        // Only while there is an amount: none in fog, under a clear sky, or before
+        // anything is measured.
+        amount: s.show_precipitation_amount && !!view.weather?.amount,
         cloudiness: s.show_precipitation_cloudiness,
         humidity: s.show_humidity_wind,
         wind: s.show_humidity_wind,
     };
     const w = view.weather;
-    // Rain or snow already names itself in the sentence; the amount is only worth a
-    // detail while something is falling.
-    const falling = !!w && w.precip_icon !== 'umbrella.svg';
-    metrics.precipitation = metrics.precipitation && falling;
     Object.keys(metrics).forEach((key) => show(one(`[data-metric="${key}"]`), metrics[key]));
     show(one('.bottom-section'), Object.keys(metrics).some((key) => metrics[key]));
     show(one('.deck'), s.show_weekday || s.show_date || s.show_temperature);
@@ -179,13 +176,13 @@ export function render(view) {
         // A true minus sign: the hyphen is too short next to the serif's figures.
         setText(byId('temp'), w.temperature.replace(/^-/, '−'));
         setText(byId('condition'), midSentence(w.condition || '', view.language));
+        setText(byId('amount-label'), w.condition || '');
+        setText(byId('amount'), w.amount || '');
         setText(byId('sunrise'), w.sunrise);
         setText(byId('sunset'), w.sunset);
-        setText(byId('precipitation'), w.precip_value);
         setText(byId('humidity'), w.humidity);
         setText(byId('wind'), w.wind);
         setText(byId('cloudiness'), w.clouds);
-        setText(one('[data-metric="precipitation"] .metric-label'), w.precip_label);
     }
 
     if (view.photo && view.photo.url !== shownPhotoUrl) {

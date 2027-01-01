@@ -13,14 +13,14 @@ const view = () => ({
     location: 'Bucharest',
     weather: {
         temperature: '18 °C', sunrise: '06:13', sunset: '20:12',
-        precip_icon: 'umbrella.svg', precip_label: 'Precip', precip_value: 'Clear', condition: 'Clear',
+        condition: 'Clear', amount: null,
         humidity: '50%', wind: '12 km/h', clouds: '0%',
     },
     photo: null,
     show: {
         show_clock: true, show_date: true, show_weekday: true, show_location: true,
         show_temperature: true, show_sunrise_sunset: true,
-        show_precipitation_cloudiness: true, show_humidity_wind: true,
+        show_precipitation_amount: true, show_precipitation_cloudiness: true, show_humidity_wind: true,
     },
 });
 
@@ -44,27 +44,33 @@ it('places every field of the view', () => {
     expect(text('cloudiness')).toBe('0%');
 });
 
-it('writes a minus sign, and mentions precipitation only while something falls', () => {
+it('writes a minus sign, and mentions the amount only while there is one', () => {
+    const amount = '[data-metric="amount"]';
     const v = view();
     v.weather.temperature = '-6 °C';
     render(v);
     expect(text('temp')).toBe('−6 °C');
-    expect(hidden('[data-metric="precipitation"]')).toBe(true);
+    expect(hidden(amount)).toBe(true);
 
-    Object.assign(v.weather, { precip_icon: 'droplet.svg', precip_label: 'Light Rain', precip_value: '0.4 mm', condition: 'Light Rain' });
+    Object.assign(v.weather, { condition: 'Light Rain', amount: '0.4 mm' });
     render(v);
-    expect(hidden('[data-metric="precipitation"]')).toBe(false);
-    expect(document.querySelector('[data-metric="precipitation"]').textContent).toBe('Light Rain 0.4 mm');
     expect(text('condition')).toBe('light rain');
+    expect(hidden(amount)).toBe(false);
+    expect(document.querySelector(amount).textContent).toBe('Light Rain 0.4 mm');
 
-    // The amount goes with the weather words, not with the clouds.
-    v.show.show_precipitation_cloudiness = false;
-    render(v);
-    expect(hidden('[data-metric="precipitation"]')).toBe(false);
-    expect(hidden('[data-metric="cloudiness"]')).toBe(true);
+    // It has its own switch.
     v.show.show_temperature = false;
     render(v);
-    expect(hidden('[data-metric="precipitation"]')).toBe(true);
+    expect(hidden(amount)).toBe(false);
+    v.show.show_precipitation_amount = false;
+    render(v);
+    expect(hidden(amount)).toBe(true);
+    v.show.show_precipitation_amount = true;
+
+    // Fog has nothing to measure.
+    Object.assign(v.weather, { condition: 'Fog', amount: null });
+    render(v);
+    expect(hidden(amount)).toBe(true);
 });
 
 it('keeps German capitals mid-sentence', () => {
